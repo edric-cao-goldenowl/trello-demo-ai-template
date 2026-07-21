@@ -32,11 +32,13 @@ export class AuthController {
   ) {}
 
   private setRefreshCookie(res: Response, tokens: TokenPair): void {
+    // Cross-site SPA (Vercel) → API (Render) needs SameSite=None; Secure
+    const crossSite = this.config.get<string>('NODE_ENV') === 'production';
     res.cookie(REFRESH_TOKEN_COOKIE, tokens.refreshToken, {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: crossSite ? 'none' : 'lax',
       path: '/',
-      secure: this.config.get<string>('NODE_ENV') === 'production',
+      secure: crossSite,
       expires: tokens.refreshExpiresAt,
     });
   }
